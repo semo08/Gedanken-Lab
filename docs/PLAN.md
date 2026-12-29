@@ -158,8 +158,8 @@ votes (컬렉션)
  ├─ trolley_deep_1   → { AA, AB, BA, BB }          (앞 = 장면 1 답, 뒤 = 심화 1 답)
  ├─ trolley_deep_2   → { AA, AB, AC, BA, BB, BC }  (앞 = 장면 1 답, 뒤 = 심화 2 답)
  ├─ twin_deep        → { A: 0, B: 0, C: 0 }
- ├─ surprise_game    → { A: 깜짝 놀람, B: 예측 성공 }  // 11단계, 규칙 수정 필요
- └─ surprise_exam    → { A: 0, B: 0, C: 0 }          // 11단계, 규칙 수정 필요
+ ├─ surprise_game    → { A: 깜짝 놀람, B: 예측 성공 }
+ └─ surprise_exam    → { A: 0, B: 0, C: 0 }
 ```
 
 - 보안 규칙(`firestore.rules`)에는 위 문서가 모두 들어 있다.
@@ -178,7 +178,7 @@ votes (컬렉션)
 - [x] **8단계** 중국어 방 (설계: `docs/superpowers/specs/2026-11-10-chinese-room-design.md`)
 - [x] **9단계** 테세우스의 배 (설계: `docs/superpowers/specs/2026-11-11-theseus-design.md`)
 - [x] **10단계** 심화 장면 (트롤리, 쌍둥이) (설계: `docs/superpowers/specs/2026-11-25-deep-dive-design.md`)
-- [ ] **11단계** 깜짝 시험 역설 + 분야 태그 여러 개 (설계: `docs/superpowers/specs/2026-12-29-surprise-exam-design.md`)
+- [x] **11단계** 깜짝 시험 역설 + 분야 태그 여러 개 (설계: `docs/superpowers/specs/2026-12-29-surprise-exam-design.md`)
 
 ## 9. 나중에 하고 싶은 것
 
