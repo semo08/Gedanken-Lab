@@ -4,7 +4,7 @@ import {
 import { stance, STANCES } from './stance.js';
 import { renderOtherExperiments } from '../../js/other-experiments.js';
 import { stanceWhy } from '../../js/stance-why.js';
-import { percentages } from '../../js/percentages.js';
+import { renderTally } from '../../js/tally-bar.js';
 
 const GAME_ID = 'surprise_game';
 const STANCE_ID = 'surprise_exam';
@@ -178,7 +178,7 @@ function revealExam() {
   scrollTo($('reveal').firstElementChild);
 
   state.gameTally = recordAndCount(GAME_ID, voteKey(game), Object.keys(GAME_LABELS));
-  renderStats($('reveal-stats'), state.gameTally, GAME_LABELS, voteKey(game));
+  renderTally($('reveal-stats'), state.gameTally, GAME_LABELS, voteKey(game));
 }
 
 // ── 4단계: 입장 ──
@@ -226,8 +226,8 @@ function showResult() {
     return card;
   }));
 
-  renderStats($('game-stats'), state.gameTally, GAME_LABELS, voteKey(game));
-  renderStats($('stance-stats'), recordAndCount(STANCE_ID, state.stance, Object.keys(STANCE_LABELS)), STANCE_LABELS, state.stance);
+  renderTally($('game-stats'), state.gameTally, GAME_LABELS, voteKey(game));
+  renderTally($('stance-stats'), recordAndCount(STANCE_ID, state.stance, Object.keys(STANCE_LABELS)), STANCE_LABELS, state.stance);
   show('result');
 }
 
@@ -236,49 +236,6 @@ async function recordAndCount(id, choice, keys) {
   const { vote, getCounts } = await import('../../js/firebase.js');
   if (fixedDay === null) await vote(id, choice);
   return (await getCounts([id], keys))[id];
-}
-
-async function renderStats(root, tallyPromise, labels, mine) {
-  const run = Symbol('run'); // 다시 실험했을 때 늦게 온 옛 응답을 버린다
-  root.run = run;
-  const status = el('p', 'stat-status', '기록 불러오는 중…');
-  root.replaceChildren(status);
-
-  let tally;
-  try {
-    tally = await tallyPromise;
-  } catch (err) {
-    console.error(err);
-    if (root.run === run) status.textContent = '다른 실험자들의 기록을 불러오지 못했어요.';
-    return;
-  }
-  if (root.run !== run) return;
-
-  const keys = Object.keys(labels);
-  const total = keys.reduce((sum, k) => sum + tally[k], 0);
-  if (total === 0) { status.textContent = '아직 기록이 없어요'; return; }
-
-  const pct = percentages(tally);
-  const bar = el('div', 'bar');
-  bar.setAttribute('role', 'img');
-  bar.setAttribute('aria-label', `${keys.map((k) => `${labels[k].label} ${pct[k]}%`).join(', ')}. 나: ${labels[mine].label}`);
-  const legend = el('ul', 'legend');
-  for (const k of keys) {
-    if (tally[k] > 0) {
-      const seg = el('div', k === mine ? 'is-mine' : '');
-      seg.style.flex = `${tally[k]} 1 0`;
-      seg.style.background = labels[k].color;
-      bar.append(seg);
-    }
-    const li = el('li', k === mine ? 'is-mine-row' : '');
-    const swatch = el('span', 'legend__swatch');
-    swatch.style.background = labels[k].color;
-    li.append(swatch, el('span', '', labels[k].label));
-    if (k === mine) li.append(el('span', 'mine-badge', '나'));
-    li.append(el('span', 'legend__pct', `${pct[k]}%`));
-    legend.append(li);
-  }
-  root.replaceChildren(bar, legend, el('p', 'stat-total', `${total}명 참여`));
 }
 
 function restart() {

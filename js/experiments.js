@@ -13,4 +13,5 @@ export const EXPERIMENTS = [
   { num: '06', slug: 'chinese-room', title: '중국어 방', fields: ['컴퓨터'], blurb: '모르는 글자로 된 쪽지에 규칙서만 보고 답한다. 밖에서 유창해 보였다면, 이 방은 이해한 걸까?', ready: true },
   { num: '07', slug: 'theseus', title: '테세우스의 배', fields: ['철학'], blurb: '판자를 한 장씩 새것으로 바꾼다. 언제부터 다른 배일까? 떼어 낸 헌 판자로 다시 만든 배는?', ready: true },
   { num: '08', slug: 'surprise-exam', title: '깜짝 시험 역설', fields: ['수학', '철학'], blurb: '"예상 못 한 날 시험을 본다." 완벽한 추론으로 시험이 불가능하다고 결론 내렸는데…', ready: true },
+  { num: '09', slug: 'zeno', title: '아킬레우스와 거북이', fields: ['수학', '철학'], blurb: '거북이가 있던 자리에 도착하면, 거북이는 조금 더 앞에 있다. 영웅은 정말 거북이를 못 따라잡을까?', ready: true },
 ];
