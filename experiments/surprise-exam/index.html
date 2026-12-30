@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>깜짝 시험 역설 · Gedanken Lab</title>
+  <meta name="description" content="예상 못 한 날 시험을 본다. 완벽한 추론으로 시험이 불가능하다고 결론 내렸는데, 정말 그럴까?">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23F7F6F0%27/%3E%3Cpath d=%27M12 4h8M14 4v9l-7 13a2 2 0 0 0 2 3h14a2 2 0 0 0 2-3l-7-13V4%27 fill=%27none%27 stroke=%27%231B1F2A%27 stroke-width=%272.5%27/%3E%3Cpath d=%27M10 21h12l3 5H7z%27 fill=%27%23B4470F%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../../css/base.css">
+  <style>
+    .scene-title { font-size: 28px; line-height: 1.4; }
+    .story { font-size: 18px; line-height: 1.8; }
+    .ask { display: flex; flex-direction: column; gap: 16px; }
+    .next { border-top: 1px dashed var(--dash); padding-top: 16px; scroll-margin-bottom: 16px; }
+    .scene-title:focus, .report-title:focus { outline: none; }
+    .art { width: 100%; max-width: 560px; margin: 0 auto; }
+
+    .choices--three { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .choice:disabled { cursor: default; opacity: 0.55; transform: none; box-shadow: none; }
+    .choice[data-choice="C"] .choice__tag { color: var(--c); }
+    .choice[data-choice="C"][aria-pressed="true"] { background: #EEF4F0; box-shadow: 6px 6px 0 var(--c); transform: none; }
+    /* 게임: 내 예측은 달력 표시와 같은 파랑 */
+    .choice[data-shout="yes"] .choice__tag { color: var(--b); }
+    .choice[data-shout="no"] .choice__tag { color: var(--muted); }
+
+    /* 달력: 지운 날 = 잉크 빗금, 시험 날 = 주황, 내 예측 = 파랑 */
+    .calendar { display: grid; grid-template-columns: repeat(5, 1fr); border: 2px solid var(--ink); background: var(--ink); gap: 2px; }
+    .day {
+      position: relative; min-width: 0; min-height: 104px; margin: 0; padding: 10px 4px; border: 0; background: var(--white); color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; font: inherit; text-align: center;
+    }
+    .day__name { font-size: 22px; font-weight: 700; }
+    .day__note { font-size: 13px; line-height: 1.35; min-height: 2.7em; display: flex; align-items: center; color: var(--muted); }
+    button.day:not(:disabled) { cursor: pointer; background: var(--note); box-shadow: inset 0 0 0 3px var(--b); }
+    button.day:not(:disabled) .day__note { color: var(--b); font-weight: 700; }
+    button.day:not(:disabled):hover { background: var(--b-tint); }
+    .day.is-crossed { background: repeating-linear-gradient(135deg, var(--white) 0 8px, #B9BDC8 8px 10px); }
+    .day.is-crossed .day__name { text-decoration: line-through; }
+    .day.is-crossed .day__note { color: var(--ink); }
+    .day.is-past { background: #ECEDEF; }
+    .day.is-tomorrow { background: var(--note); box-shadow: inset 0 0 0 3px var(--ink); }
+    .day.is-tomorrow .day__note { color: var(--ink); font-weight: 700; }
+    .day.is-exam { background: var(--a-tint); box-shadow: inset 0 0 0 3px var(--a); }
+    .day.is-exam .day__note { color: var(--a); font-weight: 700; }
+    .day__shout { font-size: 12px; line-height: 1.5; font-weight: 700; padding: 0 5px; color: var(--white); background: var(--b); white-space: nowrap; }
+
+    .reasons { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.7; }
+    .reasons li { padding-left: 14px; border-left: 3px solid var(--dash); }
+    .conclusion { display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.8; }
+    .conclusion strong { font-size: 18px; }
+
+    .status { font-size: 16px; line-height: 1.7; min-height: 1.7em; color: var(--muted); }
+    .hint { padding: 12px 16px; border-left: 3px solid var(--a); background: var(--a-tint); font-size: 16px; line-height: 1.7; }
+
+    .reveal { align-items: center; text-align: center; gap: 12px; }
+    .paper { width: 200px; }
+    .paper__sheet { animation: drop 0.55s cubic-bezier(0.3, 0, 0.6, 1) both; }
+    @keyframes drop { 0% { transform: translateY(-130px) rotate(-7deg); } 80% { transform: none; } 90% { transform: translateY(-4px); } 100% { transform: none; } }
+
+    /* 결과 */
+    .report-head { display: flex; flex-direction: column; gap: 8px; border-bottom: 2px solid var(--ink); padding-bottom: 20px; }
+    .report-title { font-size: 34px; line-height: 1.35; }
+    .stances { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .stance { border: 2px dashed var(--dash); padding: 20px; display: flex; flex-direction: column; gap: 8px; background: rgba(255, 255, 255, 0.6); }
+    .stance h3 { margin: 0; font-size: 18px; }
+    .stance p { font-size: 15px; line-height: 1.6; color: var(--muted); }
+    .stance--mine { border: 2px solid var(--ink); background: #F3EFF9; box-shadow: 6px 6px 0 var(--d); }
+    .stance--mine p { color: var(--ink); }
+    .stance .mine-badge { align-self: flex-start; }
+
+    .stats { display: flex; flex-direction: column; gap: 16px; }
+    .bar { display: flex; height: 28px; border: 1px solid var(--ink); }
+    .legend { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+    .legend li { display: flex; align-items: center; gap: 10px; }
+    .legend__swatch { width: 14px; height: 14px; border: 1px solid var(--ink); flex: none; }
+    .legend__pct { font-family: var(--mono); margin-left: auto; }
+    .stat-status, .stat-total { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+    .notes p { font-size: 16px; line-height: 1.8; }
+    .refs { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 0; padding-left: 18px; }
+    .refs cite { font-style: italic; }
+
+    @media (max-width: 480px) {
+      .scene-title { font-size: 24px; }
+      .story { font-size: 16px; }
+      .report-title { font-size: 26px; }
+      .day { min-height: 92px; padding: 8px 2px; }
+      .day__name { font-size: 19px; }
+      .day__note { font-size: 12px; }
+      [data-step="3"] .choice { min-height: 0; padding: 16px 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .paper__sheet { animation: none; } }
+  </style>
+</head>
+<body>
+  <header class="site-bar">
+    <a class="site-bar__logo" href="../../">GEDANKEN LAB</a>
+    <a href="../../">← 메인</a>
+  </header>
+  <main class="page">
+
+    <!-- ── 1단계: 공지 ── -->
+    <section class="container" data-step="1">
+      <div class="row" style="justify-content: flex-end; min-height: 41px">
+        <div class="progress">
+          <span class="label label--muted">EXP #08 · 단계 1 / 4</span>
+          <div class="progress__bars" aria-hidden="true"><span class="is-done"></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="label">관찰 기록 · 공지</span>
+        <h1 class="scene-title" tabindex="-1">깜짝 시험을 예고합니다</h1>
+        <svg class="art" role="img" aria-label="칠판 앞에 선 선생님. 칠판에 '다음 주 시험'이라고 적혀 있다." viewBox="0 0 480 220" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="24" y="16" width="310" height="142" fill="#3A4A44"/>
+          <rect x="16" y="158" width="326" height="9" fill="#FFFFFF"/>
+          <path d="M50 158 h22 M84 158 h12" stroke="#FFFFFF" stroke-width="5"/>
+          <text x="166" y="84" font-family="Noto Sans KR, sans-serif" font-size="34" font-weight="700" fill="#F7F6F0" stroke="none" text-anchor="middle">다음 주 시험</text>
+          <path d="M66 102 Q166 94 268 102" stroke="#F3C9AE" stroke-width="3"/>
+          <text x="166" y="134" font-family="Noto Sans KR, sans-serif" font-size="18" fill="#F7F6F0" stroke="none" text-anchor="middle">언제일까?</text>
+          <path d="M372 208 V122 Q372 98 396 98 H412 Q436 98 436 122 V208" fill="#EEF3FB"/>
+          <path d="M396 98 L404 114 L412 98" fill="#FFFFFF"/>
+          <path d="M404 114 L399 124 L404 154 L409 124 Z" fill="#B4470F"/>
+          <path d="M374 118 L338 104 L318 88" stroke="#1B1F2A" stroke-width="15"/>
+          <path d="M374 118 L338 104 L318 88" stroke="#EEF3FB" stroke-width="11"/>
+          <circle cx="314" cy="85" r="6" fill="#FFFFFF"/><path d="M310 81 L300 73" stroke="#F7F6F0" stroke-width="4"/>
+          <path d="M424 130 V172"/>
+          <circle cx="404" cy="68" r="26" fill="#FFFFFF"/>
+          <path d="M378 66 Q376 38 404 38 Q434 38 430 68 Q422 52 402 52 Q386 52 378 66 Z" fill="#1B1F2A"/>
+          <circle cx="393" cy="69" r="7" fill="#FFFFFF"/><circle cx="412" cy="69" r="7" fill="#FFFFFF"/><path d="M400 69 H405"/>
+          <circle cx="393" cy="69" r="1.5" fill="#1B1F2A"/><circle cx="412" cy="69" r="1.5" fill="#1B1F2A"/><path d="M396 82 Q403 87 410 82"/>
+          <path d="M10 208 H470"/>
+        </svg>
+        <p class="story">금요일 수업이 끝날 무렵, 선생님이 말했다. <strong>"다음 주 월요일부터 금요일 중 하루, 시험을 본다. 단, 너희는 시험 전날 밤까지 그날이 시험인 줄 절대 알 수 없을 것이다. 깜짝 시험이다."</strong></p>
+        <p class="story">한 학생이 손을 들었다. "선생님, 그런 시험은 볼 수 없어요." 학생의 추론을 따라가 보자.</p>
+      </div>
+      <div class="row">
+        <span class="label label--muted">추론 5단계 + 예측 게임 · 약 4분</span>
+        <button type="button" class="btn" data-go="2">추론 따라가기 →</button>
+      </div>
+    </section>
+
+    <!-- ── 2단계: 학생의 추론 ── -->
+    <section class="container" data-step="2" hidden>
+      <div class="row" style="justify-content: flex-end; min-height: 41px">
+        <div class="progress">
+          <span class="label label--muted">EXP #08 · 단계 2 / 4</span>
+          <div class="progress__bars" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="label">관찰 기록 · 학생의 추론</span>
+        <h1 class="scene-title" tabindex="-1">시험일 수 없는 날을 지워 보자</h1>
+        <p class="lead" style="font-size: 16px">강조된 날을 누르면 그날이 지워지고 이유가 적힌다. 마지막 날인 금요일부터 시작한다.</p>
+        <div class="calendar" id="cross-calendar"></div>
+        <ol class="reasons" id="reasons" aria-live="polite"></ol>
+        <div class="conclusion" id="conclusion" hidden>
+          <p><strong>결론: 깜짝 시험은 불가능하다.</strong><br>학생은 안심하고 주말 내내 놀았다.</p>
+          <p style="font-size: 14px; color: var(--muted)">이렇게 마지막 날부터 거꾸로 지워 가는 방식을 <button type="button" class="term" data-term="backward-induction">후진 귀납</button>이라고 한다.</p>
+        </div>
+      </div>
+      <div class="row next" id="cross-next" hidden>
+        <span class="label label--muted">✓ 닷새를 모두 지웠다</span>
+        <button type="button" class="btn" data-go="3">다음 주가 됐다 →</button>
+      </div>
+    </section>
+
+    <!-- ── 3단계: 예측 게임 ── -->
+    <section class="container" data-step="3" hidden>
+      <div class="row" style="justify-content: flex-end; min-height: 41px">
+        <div class="progress">
+          <span class="label label--muted">EXP #08 · 단계 3 / 4</span>
+          <div class="progress__bars" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span></span></div>
+        </div>
+      </div>
+      <div class="card card--tight">
+        <span class="label">측정 · 다음 주</span>
+        <p id="rules" style="font-size: 16px; line-height: 1.8">이제 당신이 학생이다. 매일 밤 "내일이 시험이다!"라고 외칠 기회는 <strong>딱 한 번뿐</strong>이다. 외친 다음 날 시험이 나오면 예측 성공, 외치지 않은 날 시험이 나오면 깜짝 시험이다.</p>
+        <div class="calendar" id="game-calendar" role="list"></div>
+        <p class="status" id="morning" aria-live="polite"></p>
+      </div>
+      <div class="ask" id="night">
+        <h1 class="scene-title" tabindex="-1" id="night-title"></h1>
+        <p class="hint" id="certain-hint" hidden>남은 날은 금요일뿐이다. 이번엔 확실히 알 수 있다.</p>
+        <div class="choices">
+          <button type="button" class="choice" data-shout="yes">
+            <span class="choice__tag">선택 A</span>
+            <span class="choice__title">내일이 시험이다!</span>
+            <span class="choice__desc" id="shout-desc"></span>
+          </button>
+          <button type="button" class="choice" data-shout="no">
+            <span class="choice__tag">선택 B</span>
+            <span class="choice__title">아직 아니다</span>
+            <span class="choice__desc">외치지 않고 잔다</span>
+          </button>
+        </div>
+        <p class="vote-notice">게임 결과와 다음 질문의 답은 이름 없이 숫자로만 집계되어 다른 실험자들과의 비교에 쓰여요. <button type="button" class="term" data-term="vote-notice">자세히</button></p>
+      </div>
+      <div class="ask" id="reveal" hidden>
+        <div class="card card--tight reveal">
+          <svg class="paper" id="paper" aria-hidden="true" viewBox="0 0 200 130" fill="none" stroke="#1B1F2A" stroke-width="2" stroke-linejoin="round">
+            <path d="M22 96 H178 L196 122 H4 Z" fill="#EFD9B0"/>
+            <g class="paper__sheet"><path d="M66 12 H124 L138 26 V108 H66 Z" fill="#FFFFFF"/><path d="M124 12 V26 H138"/><text x="100" y="48" font-family="Noto Sans KR, sans-serif" font-size="19" font-weight="700" fill="#B4470F" stroke="none" text-anchor="middle">시험</text><path d="M78 62 H126 M78 74 H126 M78 86 H112" stroke="#8A90A0" stroke-width="1.5"/></g>
+          </svg>
+          <h2 class="scene-title" tabindex="-1" id="reveal-title"></h2>
+          <p class="lead" style="font-size: 16px" id="reveal-text"></p>
+        </div>
+        <div class="card card--tight" aria-live="polite">
+          <span class="label">비교 데이터 · 깜짝 놀란 실험자들</span>
+          <div class="stats" id="reveal-stats"></div>
+        </div>
+        <div class="row next">
+          <span class="label label--muted">✓ 시험이 끝났다</span>
+          <button type="button" class="btn" data-go="4">왜 이렇게 됐을까? →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 4단계: 어디가 틀렸을까 ── -->
+    <section class="container" data-step="4" hidden>
+      <div class="row" style="justify-content: flex-end; min-height: 41px">
+        <div class="progress">
+          <span class="label label--muted">EXP #08 · 단계 4 / 4</span>
+          <div class="progress__bars" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="label label--a">반전 · 추론과 현실</span>
+        <h1 class="scene-title" tabindex="-1">추론의 어디가 틀렸을까?</h1>
+        <p class="story">학생의 추론은 빈틈없어 보였다. <span id="twist"></span></p>
+      </div>
+      <div class="ask">
+        <div class="choices choices--three" id="stance-choices">
+          <button type="button" class="choice" data-choice="A" aria-pressed="false">
+            <span class="choice__tag">선택 A</span>
+            <span class="choice__title">첫 단계부터 틀렸다</span>
+            <span class="choice__desc">목요일 밤에도 "금요일 시험"이라고 확신할 수는 없다</span>
+          </button>
+          <button type="button" class="choice" data-choice="B" aria-pressed="false">
+            <span class="choice__tag">선택 B</span>
+            <span class="choice__title">결론을 믿은 게 문제다</span>
+            <span class="choice__desc">"시험은 없다"고 믿는 순간, 어느 날이든 놀랄 수 있게 됐다</span>
+          </button>
+          <button type="button" class="choice" data-choice="C" aria-pressed="false">
+            <span class="choice__tag">선택 C</span>
+            <span class="choice__title">선생님의 말이 처음부터 모순이다</span>
+            <span class="choice__desc">미리 알려 준 "깜짝"은 지킬 수 없는 약속이다</span>
+          </button>
+        </div>
+        <div class="row next" id="stance-next" hidden>
+          <span class="label label--muted">✓ 입장이 기록되었다</span>
+          <button type="button" class="btn btn--a" data-go="result">결과 보기 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 결과 ── -->
+    <section class="container" data-step="result" hidden>
+      <div class="report-head">
+        <span class="label label--muted label--spaced">EXP #08 · 실험 결과 보고서</span>
+        <h1 class="report-title" tabindex="-1" id="result-title"></h1>
+        <p class="lead" id="result-extra"></p>
+      </div>
+
+      <div class="card card--tight" aria-live="polite">
+        <span class="label">비교 데이터 · 깜짝 놀란 실험자들</span>
+        <div class="stats" id="game-stats"></div>
+      </div>
+
+      <div class="card card--tight">
+        <div class="row">
+          <span class="label">측정값 · 추론의 어디가 틀렸을까</span>
+          <span class="label label--muted" id="my-answer"></span>
+        </div>
+        <div class="stances" id="stances"></div>
+        <p style="font-size: 13px; color: var(--muted); border-top: 1px dashed var(--rule); padding-top: 12px">세 입장 모두 지금도 논쟁 중이다. 정답이 정해진 질문이 아니다.</p>
+      </div>
+
+      <div class="card card--tight" aria-live="polite">
+        <span class="label">비교 데이터 · 다른 실험자들의 입장</span>
+        <div class="stats" id="stance-stats"></div>
+      </div>
+
+      <div class="card card--tight card--note notes">
+        <span class="label label--a">고찰 · 안다는 것</span>
+        <h2 style="font-size: 22px">완벽해 보이는 추론이 현실과 어긋날 때</h2>
+        <p>이 역설은 실제 사건에서 시작됐다고 알려져 있다. 제2차 세계대전 중 스웨덴 정부가 라디오로 "다음 주에 민방위 훈련을 한다. 단, 언제인지는 아무도 미리 알 수 없다"고 공지했고, 수학자 레나르트 에크봄이 이 말의 이상한 점을 학생들과 이야기했다.</p>
+        <p>1948년 철학자 오코너가 처음 논문으로 소개했고, 1963년 마틴 가드너가 과학 잡지 칼럼에 실으면서 널리 알려졌다. 그 뒤로 철학자와 수학자들이 수백 편의 글을 썼지만, 아직 모두가 동의하는 하나의 답은 없다.</p>
+        <p>이 역설의 핵심은 "안다"는 말이다. 선생님의 공지는 학생이 무엇을 알게 될지에 대한 말이다. 그런데 학생의 추론은 바로 그 공지를 믿는 데서 출발한다. 자기 자신에 대해 말하는 문장이 늘 그렇듯, 여기서 논리가 꼬인다.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="label label--muted">참고 문헌</span>
+        <ol class="refs">
+          <li>D. J. O'Connor, <cite>Pragmatic Paradoxes</cite>, Mind (1948)</li>
+          <li>W. V. Quine, <cite>On a So-called Paradox</cite>, Mind (1953)</li>
+          <li>Timothy Y. Chow, <cite>The Surprise Examination or Unexpected Hanging Paradox</cite>, American Mathematical Monthly (1998)</li>
+        </ol>
+      </div>
+
+      <div>
+        <button type="button" class="btn btn--ghost" data-restart>↺ 다시 실험하기</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px; border-top: 2px solid var(--ink); padding-top: 28px; margin-top: 12px">
+        <h2 style="font-size: 22px">다른 실험 해보기</h2>
+        <div class="experiments" id="other-experiments"></div>
+      </div>
+    </section>
+
+  </main>
+  <script type="module" src="surprise-exam.js"></script>
+  <script type="module" src="../../js/terms.js"></script>
+</body>
+</html>

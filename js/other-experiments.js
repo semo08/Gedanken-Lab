@@ -1,6 +1,8 @@
 import { EXPERIMENTS } from './experiments.js';
 
-const FIELD_COLOR = { 윤리: 'var(--a)', 물리: 'var(--b)', 컴퓨터: 'var(--ink)', 철학: 'var(--c)' };
+export const FIELD_COLOR = {
+  윤리: 'var(--a)', 물리: 'var(--b)', 컴퓨터: 'var(--ink)', 철학: 'var(--c)', 수학: 'var(--d)',
+};
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -16,9 +18,11 @@ function card(exp, rootPath) {
   const head = el('div', 'row');
   const tags = el('span', 'exp__tags');
   if (exp.deep) tags.append(el('span', 'exp__tag exp__tag--deep', '심화'));
-  const field = el('span', 'exp__tag', exp.field);
-  field.style.color = exp.ready ? FIELD_COLOR[exp.field] : 'var(--muted)';
-  tags.append(field);
+  for (const field of exp.fields) {
+    const tag = el('span', 'exp__tag', field);
+    tag.style.color = exp.ready ? FIELD_COLOR[field] : 'var(--muted)';
+    tags.append(tag);
+  }
   head.append(el('span', exp.ready ? 'label' : 'label label--muted', `EXPERIMENT #${exp.num}`), tags);
 
   node.append(head, el('h2', '', exp.title), el('p', '', exp.blurb));
