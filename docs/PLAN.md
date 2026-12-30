@@ -170,12 +170,12 @@ votes (컬렉션)
  ├─ twin_deep        → { A: 0, B: 0, C: 0 }
  ├─ surprise_game    → { A: 깜짝 놀람, B: 예측 성공 }
  ├─ surprise_exam    → { A: 0, B: 0, C: 0 }
- ├─ zeno_stop        → { A: 5~9번, B: 10~19번, C: 20~39번, D: 40번 }  // 12단계, 규칙 수정 필요
- ├─ zeno_nines       → { A: 0, B: 0, C: 0 }          // 12단계, 규칙 수정 필요
- └─ zeno_solved      → { A: 0, B: 0, C: 0 }          // 12단계, 규칙 수정 필요
+ ├─ zeno_stop        → { A: 5~9번, B: 10~19번, C: 20~39번, D: 40번 }
+ ├─ zeno_nines       → { A: 0, B: 0, C: 0 }
+ └─ zeno_solved      → { A: 0, B: 0, C: 0 }
 ```
 
-- 보안 규칙(`firestore.rules`)에는 "규칙 수정 필요"라고 적힌 것을 빼고 위 문서가 모두 들어 있다.
+- 보안 규칙(`firestore.rules`)에는 위 문서가 모두 들어 있다.
 - 투표: `setDoc(doc(db, "votes", id), { [choice]: increment(1) }, { merge: true })`
 - 중복 투표 방지: 처음엔 `localStorage`로 간단히 처리
 
@@ -192,7 +192,7 @@ votes (컬렉션)
 - [x] **9단계** 테세우스의 배 (설계: `docs/superpowers/specs/2026-11-11-theseus-design.md`)
 - [x] **10단계** 심화 장면 (트롤리, 쌍둥이) (설계: `docs/superpowers/specs/2026-11-25-deep-dive-design.md`)
 - [x] **11단계** 깜짝 시험 역설 + 분야 태그 여러 개 (설계: `docs/superpowers/specs/2026-12-29-surprise-exam-design.md`)
-- [ ] **12단계** 제논의 역설: 아킬레우스와 거북이 (설계: `docs/superpowers/specs/2026-12-30-zeno-design.md`)
+- [x] **12단계** 제논의 역설: 아킬레우스와 거북이 (설계: `docs/superpowers/specs/2026-12-30-zeno-design.md`)
 
 ## 9. 나중에 하고 싶은 것
 
